@@ -73,13 +73,13 @@ const minato = {
 
 <br />
 
-## 🐍 Actividad
+## `$ git log --graph`
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LuisGonzalezMG/LuisGonzalezMG/output/github-snake-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/LuisGonzalezMG/LuisGonzalezMG/output/github-snake.svg" />
-    <img alt="Serpiente comiéndose mis contribuciones" src="https://raw.githubusercontent.com/LuisGonzalezMG/LuisGonzalezMG/output/github-snake-dark.svg" />
+    <img width="100%" alt="Mis contribuciones del último año en GitHub, recorridas por una serpiente animada" src="https://raw.githubusercontent.com/LuisGonzalezMG/LuisGonzalezMG/output/github-snake-dark.svg" />
   </picture>
 </p>
 

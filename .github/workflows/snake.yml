@@ -1,0 +1,38 @@
+# Genera la serpiente de contribuciones con la paleta del header y la publica en la rama "output".
+name: snake
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # cada día a las 06:00 UTC
+  workflow_dispatch: # botón "Run workflow" en la pestaña Actions
+  push:
+    branches: [main]
+    paths: [.github/workflows/snake.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snake
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-snake-dark.svg?color_snake=#7CF7FF&color_dots=#161b22,#0e3a52,#1d7fa0,#A78BFA,#F472B6&color_dot_border=#0d1117
+            dist/github-snake.svg?color_snake=#7c3aed&color_dots=#ebedf0,#b6eef5,#4fc3d9,#8b6cf0,#db2777&color_dot_border=#ffffff
+
+      - uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+          commit_message: "chore(snake): actualiza la serpiente de contribuciones"
+          keep_history: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
