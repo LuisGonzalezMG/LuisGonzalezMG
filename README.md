@@ -19,19 +19,19 @@
 
 ## `$ whoami`
 
-```js
+Construyo aplicaciones web y móviles de punta a punta: APIs bien estructuradas en el backend e interfaces claras en el frontend.
+Me importa que el código **funcione hoy y se pueda mantener mañana**: arquitectura limpia, seguridad desde el diseño y una experiencia visual coherente.
+
+```ts
 const minato = {
-  rol:          "Full Stack Developer",
-  base:         "Ecuador 🇪🇨",
-  estudiando:   "Tecnologías de la Información @ UTMACH",
-  construyendo: "Sistema de gestión bananera con IA",
-  enfoque:      ["Clean Architecture", "Seguridad", "UX coherente"],
-  inspiracion:  "anime × diseño tech minimalista",
+  ahora:       "Freelance",
+  buscando:    "Empleo como desarrollador",
+  aprendiendo: ["React", "TypeScript"],        // cursos con certificación
+  inspiracion: "anime × diseño tech minimalista",
 };
 ```
 
-Construyo aplicaciones web y móviles de punta a punta: APIs bien estructuradas en el backend e interfaces claras en el frontend.
-Me importa que el código **funcione hoy y se pueda mantener mañana**: arquitectura limpia, seguridad desde el diseño y una experiencia visual coherente.
+¿Tienes un proyecto o una vacante? Escríbeme a **[minatodev.studio@gmail.com](mailto:minatodev.studio@gmail.com)**.
 
 <br />
 
