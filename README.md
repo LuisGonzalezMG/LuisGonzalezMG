@@ -12,7 +12,7 @@
 
 <p align="center">
   <!-- Contador: Moe Counter. Para cambiar el estilo, cambia theme= (ver galería en github.com/journey-ad/Moe-Counter) -->
-  <img src="https://count.getloli.com/@LuisGonzalezMG.github?name=LuisGonzalezMG.github&theme=nixietube-1&padding=5&offset=0&align=center&scale=0.6&pixelated=0&darkmode=auto" alt="Visitas al perfil" />
+  <img src="https://count.getloli.com/@LuisGonzalezMG.github?name=LuisGonzalezMG.github&theme=rule34&padding=5&offset=1&align=top&scale=1.0&pixelated=1&darkmode=auto" alt="Visitas al perfil" />
 </p>
 
 <br />
