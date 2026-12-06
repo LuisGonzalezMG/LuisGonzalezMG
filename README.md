@@ -1,6 +1,6 @@
 <!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
 <p align="center">
-  <img src="./assets/header.svg?v=3" width="100%" alt="Luis González (Minato Dev), full stack developer web y móvil" />
+  <img src="./assets/header.svg?v=4" width="100%" alt="Luis González (Minato Dev), full stack developer web y móvil" />
 </p>
 
 <!-- ═══════════════════════════ CONTACTO ═══════════════════════════ -->
@@ -43,11 +43,11 @@ const minato = {
 
 <br />
 
-## 🚧 Construyendo ahora
+## `$ ls ./proyectos`
 
-> **🍌 Sistema de gestión bananera** — plataforma web y móvil para la gestión de fincas bananeras, con módulo de IA para análisis predictivo.
->
-> `Ionic + Angular` · `Node + Express` · `PostgreSQL + PostGIS (Supabase)` · `Python + FastAPI + scikit-learn`
+<p align="center">
+  <img src="./assets/project-gestion-tech.svg?v=2" width="100%" alt="Gestion Tech, en desarrollo (código privado): plataforma web y móvil para la gestión de fincas bananeras, con un módulo de IA para análisis predictivo. Tecnologías: Ionic, Angular, Node.js, Express, PostGIS, Supabase, Python, FastAPI, scikit-learn." />
+</p>
 
 <br />
 
