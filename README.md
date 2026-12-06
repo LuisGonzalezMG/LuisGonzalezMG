@@ -35,29 +35,11 @@ const minato = {
 
 <br />
 
-## 🛠️ Stack
+## `$ ls ./stack`
 
-<table align="center">
-  <tr>
-    <td align="right"><sub><b>FRONTEND</b></sub></td>
-    <td>
-      <img src="https://skillicons.dev/icons?i=angular,react,ts,js,html,css&theme=dark" height="40" />
-      <img src="https://img.shields.io/badge/Ionic-3880FF?style=flat-square&logo=ionic&logoColor=white" height="40" alt="Ionic" />
-    </td>
-  </tr>
-  <tr>
-    <td align="right"><sub><b>BACKEND</b></sub></td>
-    <td><img src="https://skillicons.dev/icons?i=nodejs,express,py,fastapi&theme=dark" height="40" /></td>
-  </tr>
-  <tr>
-    <td align="right"><sub><b>DATOS & IA</b></sub></td>
-    <td><img src="https://skillicons.dev/icons?i=postgres,supabase,mongodb,sklearn&theme=dark" height="40" /></td>
-  </tr>
-  <tr>
-    <td align="right"><sub><b>TOOLS</b></sub></td>
-    <td><img src="https://skillicons.dev/icons?i=git,github,vscode&theme=dark" height="40" /></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="./assets/stack.svg?v=1" width="100%" alt="Stack. Frontend: Angular, Ionic, React, TypeScript, JavaScript, HTML, CSS. Backend: Node.js, Express, Python, FastAPI. Datos e IA: PostgreSQL, Supabase, MongoDB, scikit-learn. Herramientas: Git, GitHub, VS Code." />
+</p>
 
 <br />
 
