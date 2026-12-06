@@ -1,6 +1,6 @@
 <!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
 <p align="center">
-  <img src="./assets/header.svg" width="100%" alt="Minato Dev — Full Stack Developer" />
+  <img src="./assets/header.svg" width="100%" alt="Luis González (Minato Dev), full stack developer web y móvil" />
 </p>
 
 <p align="center">
