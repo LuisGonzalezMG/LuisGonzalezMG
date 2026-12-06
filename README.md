@@ -51,24 +51,25 @@ const minato = {
 
 <br />
 
-## 🎧 Sonando ahora
+## `$ now-playing`
 
 <p align="center">
-  <!-- Reemplaza TU-PROYECTO por el nombre de tu deploy en Vercel (ver instrucciones) -->
-  <a href="https://github.com/tthn0/Spotify-Readme">
-    <img src="https://TU-PROYECTO.vercel.app/api?theme=dark&spin=true&scan=true" alt="Lo que estoy escuchando en Spotify" />
+  <a href="https://open.spotify.com/track/5nBkG6yeAn3v9CsLlRBis7">
+    <img src="./assets/music-song.svg?v=2" width="100%" alt="En repeat: never knew a heart could break itself, de Zach Hood (BLOSSOM). Abrir en Spotify." />
   </a>
 </p>
 
-<div align="center">
+<p align="center">
+  <a href="https://open.spotify.com/user/vmt7lpqdatuelp2chw7ur2p2l">
+    <img src="./assets/music-playlists.svg?v=1" width="100%" alt="Mis playlists en Spotify: Programming Music, KPOP Music y PPOP Music. Abrir mi perfil." />
+  </a>
+</p>
 
-| 💻 Programming Music | 💜 K-Pop Vibes | 🌸 P-Pop Mood |
-|:---:|:---:|:---:|
-| [▶ Escuchar](https://open.spotify.com/playlist/1FWq5Cu05LmtSHgFEXRnZO) | [▶ Escuchar](https://open.spotify.com/playlist/2DFExFNWYOwQMZy6wUeCxX) | [▶ Escuchar](https://open.spotify.com/playlist/58bZKfJFpUl2CwWET1QJ3X) |
-
-<sub><a href="https://open.spotify.com/user/vmt7lpqdatuelp2chw7ur2p2l">Mi perfil de Spotify</a></sub>
-
-</div>
+<p align="center"><sub>
+  <a href="https://open.spotify.com/playlist/1FWq5Cu05LmtSHgFEXRnZO">Programming Music</a> ·
+  <a href="https://open.spotify.com/playlist/2DFExFNWYOwQMZy6wUeCxX">KPOP Music</a> ·
+  <a href="https://open.spotify.com/playlist/58bZKfJFpUl2CwWET1QJ3X">PPOP Music</a>
+</sub></p>
 
 <br />
 
