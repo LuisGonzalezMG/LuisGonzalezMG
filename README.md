@@ -3,14 +3,15 @@
   <img src="./assets/header.svg?v=3" width="100%" alt="Luis González (Minato Dev), full stack developer web y móvil" />
 </p>
 
+<!-- ═══════════════════════════ CONTACTO ═══════════════════════════ -->
 <p align="center">
-  <a href="https://www.linkedin.com/in/luis-gonzalez-olaya">
-    <img src="https://img.shields.io/badge/LinkedIn-0d1117?style=flat-square&logo=linkedin&logoColor=7CF7FF" alt="LinkedIn" />
-  </a>
-  <a href="https://open.spotify.com/user/vmt7lpqdatuelp2chw7ur2p2l">
-    <img src="https://img.shields.io/badge/Spotify-0d1117?style=flat-square&logo=spotify&logoColor=1DB954" alt="Spotify" />
-  </a>
-  <img src="https://komarev.com/ghpvc/?username=LuisGonzalezMG&label=visitas&color=0d1117&style=flat-square" alt="Visitas al perfil" />
+  <a href="https://www.linkedin.com/in/luis-gonzalez-olaya"><img src="./assets/btn-linkedin.svg?v=1" height="52" alt="LinkedIn: luis-gonzalez-olaya" /></a>
+  &nbsp;
+  <a href="mailto:minatodev.studio@gmail.com"><img src="./assets/btn-email.svg?v=1" height="52" alt="Email: minatodev.studio@gmail.com" /></a>
+</p>
+
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=LuisGonzalezMG&label=visitas&color=0b1424&style=flat-square" alt="Visitas al perfil" />
 </p>
 
 <br />
@@ -81,6 +82,8 @@ Me importa que el código **funcione hoy y se pueda mantener mañana**: arquitec
 | 💻 Programming Music | 💜 K-Pop Vibes | 🌸 P-Pop Mood |
 |:---:|:---:|:---:|
 | [▶ Escuchar](https://open.spotify.com/playlist/1FWq5Cu05LmtSHgFEXRnZO) | [▶ Escuchar](https://open.spotify.com/playlist/2DFExFNWYOwQMZy6wUeCxX) | [▶ Escuchar](https://open.spotify.com/playlist/58bZKfJFpUl2CwWET1QJ3X) |
+
+<sub><a href="https://open.spotify.com/user/vmt7lpqdatuelp2chw7ur2p2l">Mi perfil de Spotify</a></sub>
 
 </div>
 

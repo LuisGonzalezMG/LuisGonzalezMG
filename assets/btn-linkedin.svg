@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 52" width="310" height="52" role="img" aria-labelledby="t">
+  <title id="t">LinkedIn: luis-gonzalez-olaya</title>
+  <rect x="1" y="1" width="308" height="50" rx="12" fill="#070c18" stroke="#7CF7FF" stroke-opacity="0.55"/>
+  <rect x="1" y="1" width="308" height="50" rx="12" fill="#7CF7FF" fill-opacity="0.05"/>
+  <rect x="14" y="13" width="26" height="26" rx="6" fill="none" stroke="#7CF7FF" stroke-width="2"/><rect x="19.5" y="23.5" width="3.5" height="10" rx="1" fill="#7CF7FF"/><circle cx="21.25" cy="19.5" r="2.1" fill="#7CF7FF"/><path d="M27 33.5v-10h3.3v1.6c.7-1.1 1.9-1.9 3.5-1.9 2.4 0 3.7 1.6 3.7 4.3v6h-3.5v-5.5c0-1.3-.6-2-1.6-2-1.1 0-1.9.8-1.9 2.2v5.3z" fill="#7CF7FF"/>
+  <path d="M54 12V40" stroke="#16263b"/>
+  <g font-family="'JetBrains Mono','Fira Code',Consolas,'DejaVu Sans Mono',monospace">
+    <text x="66" y="22" font-size="11" letter-spacing="1.5" fill="#6b7a90">LinkedIn</text>
+    <text x="66" y="40" font-size="14" font-weight="600" fill="#e6edf3">luis-gonzalez-olaya</text>
+  </g>
+</svg>
