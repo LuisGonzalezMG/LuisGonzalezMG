@@ -1,5 +1,6 @@
-"""Tarjeta de actividad del perfil: el gráfico de contribuciones del último año con la
-estética del header (rejilla, paleta cian/violeta/rosa) y una línea de escáner que lo revela.
+"""Tarjeta de actividad del perfil: el año de contribuciones como una constelación en 7 anillos
+(uno por día de la semana) alrededor de un núcleo con el total, y un cometa que recorre tus
+mejores días en orden. Misma estética que el header: rejilla, paleta cian/violeta/rosa.
 
 Lee la página pública de contribuciones de GitHub, así que no necesita token.
 Lo ejecuta cada día .github/workflows/activity.yml; para probarlo en local:
@@ -7,18 +8,29 @@ Lo ejecuta cada día .github/workflows/activity.yml; para probarlo en local:
 """
 import argparse
 import datetime as dt
+import math
+import random
 import re
 import urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-W, H = 1200, 440
+W, H = 1200, 480
 CYAN, VIOLET, PINK = "#7CF7FF", "#A78BFA", "#F472B6"
 BG, GRID, LINE = "#070c18", "#0e1828", "#16263b"
 MONO = "'JetBrains Mono','Fira Code',Consolas,'DejaVu Sans Mono',monospace"
-LEVELS = ["#111c2e", "#134e63", "#2bb3cc", VIOLET, PINK]  # 0 = sin contribuciones
+LEVEL_COLOR = [None, "#2bb3cc", CYAN, VIOLET, PINK]
 MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
-SCAN_CYCLE, SCAN_PART = 7.0, 0.35  # el escáner barre durante el 35 % de cada ciclo de 7 s
+WEEKDAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
+
+# geometría de la órbita
+CX, CY = 330, 272
+CORE_R, RING0, RING_STEP = 58, 84, 12.5
+OUTER = RING0 + 6 * RING_STEP
+# animación
+REVEAL = 1.6                   # s que tarda la constelación en encenderse
+COMET_BEGIN, COMET_TRAVEL, COMET_CYCLE = 1.2, 6.5, 9.5
+COMET_STOPS = 24               # el cometa pasa por tus N mejores días
 
 
 def fetch(user):
@@ -46,6 +58,7 @@ def fetch(user):
 
 def stats(days):
     total = sum(d["count"] for d in days)
+    active = sum(1 for d in days if d["count"])
     longest = run = 0
     for d in days:
         run = run + 1 if d["count"] else 0
@@ -57,66 +70,188 @@ def stats(days):
             break
         current += 1
     best = max(days, key=lambda d: (d["count"], d["date"]))
-    return total, current, longest, best
+    by_wd = [0] * 7
+    for d in days:
+        by_wd[d["row"]] += d["count"]
+    wd = WEEKDAYS[by_wd.index(max(by_wd))]
+    weekday = (wd if wd.endswith("s") else wd + "s") if total else ""
+    return dict(total=total, active=active, longest=longest, current=current, best=best, weekday=weekday)
 
 
 def plural(n, one, many):
     return one if n == 1 else many
 
 
+def fmt(n):
+    return f"{n:,}".replace(",", ".")
+
+
+# ── geometría ────────────────────────────────────────────────────────────────
+def position(d, n_days):
+    """Cada día va en el anillo de su día de la semana, en el ángulo de su lugar en el año."""
+    t = d["i"] / n_days
+    a = math.radians(-90 + t * 360)
+    r = RING0 + d["row"] * RING_STEP
+    return CX + r * math.cos(a), CY + r * math.sin(a), t
+
+
+def polar(r, t):
+    a = math.radians(-90 + t * 360)
+    return CX + r * math.cos(a), CY + r * math.sin(a)
+
+
+def smooth_path(pts):
+    """Curva Catmull-Rom convertida a Bézier cúbicas: el cometa pasa por todos los puntos sin picos."""
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+    for i in range(len(pts) - 1):
+        p0, p1, p2 = pts[max(i - 1, 0)], pts[i], pts[i + 1]
+        p3 = pts[min(i + 2, len(pts) - 1)]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d += f" C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}"
+    return d
+
+
+def spike(x, y, s):
+    """Estrella de cuatro puntas para los días récord."""
+    k = s * 0.22
+    return (f"M{x:.1f} {y - s:.1f}L{x + k:.1f} {y - k:.1f}L{x + s:.1f} {y:.1f}L{x + k:.1f} {y + k:.1f}"
+            f"L{x:.1f} {y + s:.1f}L{x - k:.1f} {y + k:.1f}L{x - s:.1f} {y:.1f}L{x - k:.1f} {y - k:.1f}Z")
+
+
+# ── tarjeta ──────────────────────────────────────────────────────────────────
 def render(days, user):
-    total, current, longest, best = stats(days)
-    weeks = max(d["week"] for d in days) + 1
-    gx0, gx1, gy0 = 104, W - 60, 236
-    pitch = (gx1 - gx0) / weeks
-    cell = round(pitch * 0.78, 1)
-    grid_h = pitch * 7
+    for i, d in enumerate(days):
+        d["i"] = i
+    n = len(days)
+    s = stats(days)
+    rnd = random.Random(user)
+    peak = max(d["count"] for d in days) or 1
 
-    # ── datos ──
-    best_txt = f'el {best["date"].day} {MONTHS[best["date"].month - 1]}' if best["count"] else "aún ninguno"
-    facts = [
-        ("CONTRIBUCIONES", f"{total:,}".replace(",", "."), "en el último año"),
-        ("RACHA ACTUAL", str(current), plural(current, "día", "días")),
-        ("RACHA MÁXIMA", str(longest), plural(longest, "día", "días")),
-        ("MEJOR DÍA", str(best["count"]), best_txt),
-    ]
-    colw = (W - 120) / len(facts)
-    fact_svg = []
-    for i, (label, value, unit) in enumerate(facts):
-        x = 60 + i * colw
-        fact_svg.append(
-            f'<text x="{x:.0f}" y="112" font-size="12" letter-spacing="2.5" fill="#6b7a90">{escape(label)}</text>'
-            f'<circle cx="{x + colw - 36:.0f}" cy="108" r="3" fill="{CYAN}" opacity="0.8"/>'
-            f'<text x="{x:.0f}" y="156" fill="#e6edf3"><tspan font-size="34" font-weight="700">{escape(value)}</tspan>'
-            f'<tspan dx="10" font-size="14" fill="#8b98ab">{escape(unit)}</tspan></text>'
-        )
+    # fondo de estrellas que titilan (solo en la zona de la órbita)
+    sky = []
+    for _ in range(46):
+        x, y = rnd.uniform(40, 610), rnd.uniform(84, H - 30)
+        if math.hypot(x - CX, y - CY) < OUTER + 30:
+            continue
+        sky.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(0.6, 1.3):.2f}" fill="#cfe8ff" opacity="0.1">'
+                   f'<animate attributeName="opacity" values="0.08;0.55;0.08" dur="{rnd.uniform(4, 9):.1f}s" '
+                   f'begin="-{rnd.uniform(0, 9):.1f}s" repeatCount="indefinite"/></circle>')
 
-    # ── meses y días ──
-    labels, last_week = [], -9
-    for d in days:  # cada mes se rotula en la semana de su día 1, si no pisa al anterior
-        if d["date"].day == 1 and d["week"] - last_week >= 3 and d["week"] < weeks - 1:
-            last_week = d["week"]
-            labels.append(f'<text x="{gx0 + d["week"] * pitch:.1f}" y="{gy0 - 12}" font-size="12" fill="#6b7a90">'
+    # anillos guía, marcas de mes y etiquetas de los anillos
+    guides = [f'<circle cx="{CX}" cy="{CY}" r="{RING0 + k * RING_STEP}" fill="none" stroke="{LINE}" stroke-opacity="0.55"/>'
+              for k in range(7)]
+    for d in days:
+        if d["date"].day == 1:
+            t = d["i"] / n
+            (x1, y1), (x2, y2), (lx, ly) = polar(OUTER + 7, t), polar(OUTER + 13, t), polar(OUTER + 27, t)
+            guides.append(f'<path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}" stroke="#2a3a52"/>'
+                          f'<text x="{lx:.1f}" y="{ly + 4:.1f}" font-size="11" text-anchor="middle" fill="#6b7a90">'
                           f'{MONTHS[d["date"].month - 1]}</text>')
-    for row, name in ((1, "lun"), (3, "mié"), (5, "vie")):
-        labels.append(f'<text x="60" y="{gy0 + row * pitch + cell * 0.8:.1f}" font-size="11" fill="#4f5d72">{name}</text>')
 
-    # ── celdas ──
-    cells = [f'<rect x="{gx0 + d["week"] * pitch:.1f}" y="{gy0 + d["row"] * pitch:.1f}" width="{cell}" height="{cell}" '
-             f'rx="3" fill="{LEVELS[min(d["level"], 4)]}"/>' for d in days]
-    today = days[-1]
-    tx, ty = gx0 + today["week"] * pitch - 3, gy0 + today["row"] * pitch - 3
+    # días: puntos apagados y estrellas que se encienden siguiendo el año
+    top = {id(d) for d in sorted(days, key=lambda d: -d["count"])[:3] if d["count"]}
+    dots, stars = [], []
+    for d in days:
+        x, y, t = position(d, n)
+        if not d["count"]:
+            dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.15" fill="#1f2d44"/>')
+            continue
+        c = LEVEL_COLOR[max(1, min(d["level"], 4))]
+        r = 2.2 + 2.6 * math.sqrt(d["count"] / peak)
+        begin = f'{0.3 + t * REVEAL:.2f}s'
+        appear = f'<animate attributeName="opacity" from="0" to="1" begin="{begin}" dur="0.5s" fill="freeze"/>'
+        if id(d) in top:
+            stars.append(f'<g opacity="0">{appear}<circle cx="{x:.1f}" cy="{y:.1f}" r="{r + 5:.1f}" fill="{c}" opacity="0.22" filter="url(#blur)"/>'
+                         f'<path d="{spike(x, y, r + 6)}" fill="#ffffff"/><circle cx="{x:.1f}" cy="{y:.1f}" r="{r * 0.7:.1f}" fill="{c}"/></g>')
+        else:
+            stars.append(f'<g opacity="0">{appear}<circle cx="{x:.1f}" cy="{y:.1f}" r="{r + 2.5:.1f}" fill="{c}" opacity="0.3" filter="url(#blur)"/>'
+                         f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{c}"/></g>')
 
-    # ── escáner: revela la rejilla una vez y luego vuelve a pasar cada pocos segundos ──
-    sweep = SCAN_CYCLE * SCAN_PART
-    span_x0, span_x1 = gx0 - 40, gx1 + 44  # al final del barrido la línea queda fuera de la rejilla
-    scan_vals = f"{span_x0} 0;{span_x1} 0;{span_x1} 0"
-    legend_x = W - 60 - 5 * 18 - 40
-    legend = "".join(f'<rect x="{legend_x + i * 18}" y="{H - 52}" width="13" height="13" rx="3" fill="{c}"/>'
-                     for i, c in enumerate(LEVELS))
-    updated = dt.date.today().isoformat()
-    title = (f"Actividad de {user}: {total} contribuciones en el último año, racha actual de {current} "
-             f"{plural(current, 'día', 'días')}, racha máxima de {longest} {plural(longest, 'día', 'días')}.")
+    # cometa: entra desde fuera, recorre en orden tus mejores días y sale
+    stops = sorted(sorted((d for d in days if d["count"]), key=lambda d: -d["count"])[:COMET_STOPS], key=lambda d: d["i"])
+    comet = ""
+    if stops:
+        # Órbita de un año completo, siempre en sentido horario: el radio se interpola (en polares)
+        # entre tus mejores días, así que pasa por cada uno sin retroceder ni hacer ganchos.
+        keys = [(-0.04, OUTER + 46), *((d["i"] / n, RING0 + d["row"] * RING_STEP) for d in stops), (1.04, OUTER + 46)]
+        pts, k = [], 0
+        for j in range(181):
+            t = -0.04 + 1.08 * j / 180
+            while k < len(keys) - 2 and t > keys[k + 1][0]:
+                k += 1
+            (ta, ra), (tb, rb) = keys[k], keys[k + 1]
+            u = 0 if tb == ta else min(max((t - ta) / (tb - ta), 0), 1)
+            pts.append(polar(ra + (rb - ra) * (1 - math.cos(math.pi * u)) / 2, t))
+        path = smooth_path(pts)
+        kt = f"0;{COMET_TRAVEL / COMET_CYCLE:.3f};1"
+        timing = f'begin="{COMET_BEGIN}s" dur="{COMET_CYCLE}s" repeatCount="indefinite"'
+        trail = "".join(
+            f'<path d="{path}" pathLength="1000" fill="none" stroke="{col}" stroke-width="{w}" stroke-opacity="{op}" '
+            f'stroke-linecap="round" stroke-dasharray="{ln} 2000" stroke-dashoffset="{ln}">'
+            f'<animate attributeName="stroke-dashoffset" values="{ln};{ln - 1000};{ln - 1000}" keyTimes="{kt}" {timing}/></path>'
+            for col, w, op, ln in ((CYAN, 5, 0.12, 150), (CYAN, 2.6, 0.35, 90), ("#ffffff", 1.4, 0.85, 34)))
+        fade = (f'<animate attributeName="opacity" values="0;1;1;0;0" '
+                f'keyTimes="0;0.02;{COMET_TRAVEL / COMET_CYCLE - 0.03:.3f};{COMET_TRAVEL / COMET_CYCLE:.3f};1" {timing}/>')
+        comet = (f'<g opacity="0">{fade}{trail}'
+                 f'<g><animateMotion path="{path}" keyPoints="0;1;1" keyTimes="{kt}" calcMode="linear" {timing}/>'
+                 f'<circle r="13" fill="url(#coma)"/><circle r="3.4" fill="#f2fffb"/></g></g>')
+
+    # núcleo con el total
+    core = (f'<circle cx="{CX}" cy="{CY}" r="{CORE_R + 16}" fill="url(#halo)"/>'
+            f'<circle cx="{CX}" cy="{CY}" r="{CORE_R}" fill="{BG}" stroke="#14324a"/>'
+            f'<circle cx="{CX}" cy="{CY}" r="{CORE_R}" fill="none" stroke="{CYAN}" stroke-opacity="0.55" stroke-width="1.5" '
+            f'stroke-dasharray="70 140 30 125">'
+            f'<animateTransform attributeName="transform" type="rotate" from="0 {CX} {CY}" to="360 {CX} {CY}" dur="40s" repeatCount="indefinite"/></circle>'
+            f'<text x="{CX}" y="{CY + 6}" font-size="34" font-weight="700" text-anchor="middle" fill="#e6edf3">{fmt(s["total"])}</text>'
+            f'<text x="{CX}" y="{CY + 26}" font-size="10" letter-spacing="1.5" text-anchor="middle" fill="#6b7a90">'
+            f'{escape(plural(s["total"], "CONTRIBUCIÓN", "CONTRIBUCIONES"))}</text>')
+
+    # panel de datos
+    px0, px1 = 680, W - 60
+    best = s["best"]
+    best_unit = f'el {best["date"].day} {MONTHS[best["date"].month - 1]}' if best["count"] else "aún ninguno"
+    facts = [
+        ("DÍAS ACTIVOS", str(s["active"]), f"de {n}"),
+        ("RACHA ACTUAL", str(s["current"]), plural(s["current"], "día", "días")),
+        ("RACHA MÁXIMA", str(s["longest"]), plural(s["longest"], "día", "días")),
+        ("MEJOR DÍA", str(best["count"]), best_unit),
+    ]
+    colw = (px1 - px0) / 2
+    panel = []
+    for k, (label, value, unit) in enumerate(facts):
+        x, y = px0 + (k % 2) * colw, 120 + (k // 2) * 84
+        panel.append(
+            f'<text x="{x:.0f}" y="{y}" font-size="12" letter-spacing="2.5" fill="#6b7a90">{escape(label)}</text>'
+            f'<circle cx="{x + colw - 36:.0f}" cy="{y - 4}" r="3" fill="{CYAN}" opacity="0.8"/>'
+            f'<text x="{x:.0f}" y="{y + 40}" fill="#e6edf3"><tspan font-size="32" font-weight="700">{escape(value)}</tspan>'
+            f'<tspan dx="10" font-size="14" fill="#8b98ab">{escape(unit)}</tspan></text>')
+
+    # volumen semanal
+    weeks = max(d["week"] for d in days) + 1
+    per_week = [0] * weeks
+    for d in days:
+        per_week[d["week"]] += d["count"]
+    wmax = max(per_week) or 1
+    hy0, hh = 410, 78
+    pitch = (px1 - px0) / weeks
+    bars = []
+    for w, v in enumerate(per_week):
+        h = max(2.0, hh * v / wmax) if v else 2.0
+        fill = "url(#bar)" if v else "#1a2840"
+        bars.append(f'<rect x="{px0 + w * pitch:.1f}" y="{hy0 - h:.1f}" width="{pitch * 0.62:.1f}" height="{h:.1f}" rx="1.5" fill="{fill}"/>')
+    first, last = days[0]["date"], days[-1]["date"]
+    panel.append(
+        f'<text x="{px0}" y="{hy0 - hh - 22}" font-size="12" letter-spacing="2.5" fill="#6b7a90">VOLUMEN SEMANAL</text>'
+        f'<text x="{px1}" y="{hy0 - hh - 22}" font-size="12" text-anchor="end" fill="#8b98ab">'
+        f'{"más activo los " + escape(s["weekday"]) if s["weekday"] else ""}</text>'
+        + "".join(bars) +
+        f'<text x="{px0}" y="{hy0 + 20}" font-size="11" fill="#4f5d72">{MONTHS[first.month - 1]} {first.year}</text>'
+        f'<text x="{px1}" y="{hy0 + 20}" font-size="11" text-anchor="end" fill="#4f5d72">{MONTHS[last.month - 1]} {last.year}</text>')
+
+    title = (f"Actividad de {user} en el último año: {s['total']} contribuciones en {s['active']} días, "
+             f"racha máxima de {s['longest']} {plural(s['longest'], 'día', 'días')}, "
+             f"mejor día con {best['count']}. Cada día es un punto en un anillo por día de la semana.")
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t">
   <title id="t">{escape(title)}</title>
@@ -124,12 +259,12 @@ def render(days, user):
   <defs>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="{GRID}"/></pattern>
     <clipPath id="card"><rect x="2" y="2" width="{W-4}" height="{H-4}" rx="26"/></clipPath>
-    <clipPath id="reveal"><rect x="0" y="0" height="{H}" width="0">
-      <animate attributeName="width" from="{span_x0 + 4}" to="{span_x1 + 4}" begin="0s" dur="{sweep:.2f}s" fill="freeze"/>
-    </rect></clipPath>
-    <linearGradient id="scan" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="{CYAN}" stop-opacity="0"/><stop offset="0.85" stop-color="{CYAN}" stop-opacity="0.14"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0.9"/>
+    <radialGradient id="halo"><stop offset="0.6" stop-color="#0d3550" stop-opacity="0.8"/><stop offset="1" stop-color="#0d3550" stop-opacity="0"/></radialGradient>
+    <radialGradient id="coma"><stop offset="0" stop-color="#e8fbff" stop-opacity="0.95"/><stop offset="0.35" stop-color="{CYAN}" stop-opacity="0.55"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bar" gradientUnits="userSpaceOnUse" x1="0" y1="{hy0}" x2="0" y2="{hy0 - hh}">
+      <stop offset="0" stop-color="{CYAN}"/><stop offset="0.55" stop-color="{VIOLET}"/><stop offset="1" stop-color="{PINK}"/>
     </linearGradient>
+    <filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.4"/></filter>
   </defs>
   <g clip-path="url(#card)">
     <rect width="{W}" height="{H}" fill="{BG}"/>
@@ -137,23 +272,15 @@ def render(days, user):
     <g font-family="{MONO}">
       <text x="60" y="62" font-size="12" letter-spacing="3" fill="#6b7a90">MINATO@DEV / ACTIVIDAD</text>
       <text x="{W-60}" y="62" font-size="13" text-anchor="end" fill="#8b98ab">@{escape(user)}</text>
-      {"".join(fact_svg)}
-      <path d="M60 188H{W-60}" stroke="{LINE}"/>
-      {"".join(labels)}
-      <g clip-path="url(#reveal)">
-        {"".join(cells)}
-        <rect x="{tx:.1f}" y="{ty:.1f}" width="{cell + 6}" height="{cell + 6}" rx="5" fill="none" stroke="{CYAN}" stroke-width="1.5">
-          <animate attributeName="stroke-opacity" values="1;0.15;1" dur="1.6s" repeatCount="indefinite"/>
-        </rect>
-      </g>
-      <rect x="-40" y="{gy0 - 8}" width="44" height="{grid_h + 10:.1f}" fill="url(#scan)">
-        <animateTransform attributeName="transform" type="translate" values="{scan_vals}" keyTimes="0;{SCAN_PART};1" dur="{SCAN_CYCLE}s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" values="1;0" keyTimes="0;{SCAN_PART}" calcMode="discrete" dur="{SCAN_CYCLE}s" repeatCount="indefinite"/>
-      </rect>
-      <text x="60" y="{H - 42}" font-size="12" fill="#4f5d72">actualizado {updated}</text>
-      <text x="{legend_x - 10}" y="{H - 42}" font-size="12" text-anchor="end" fill="#6b7a90">menos</text>
-      {legend}
-      <text x="{legend_x + 5 * 18 + 6}" y="{H - 42}" font-size="12" fill="#6b7a90">más</text>
+      {"".join(sky)}
+      {"".join(guides)}
+      {"".join(dots)}
+      {core}
+      {"".join(stars)}
+      {comet}
+      <path d="M{px0 - 40} 96V{H - 40}" stroke="{LINE}"/>
+      {"".join(panel)}
+      <text x="{px1}" y="{H - 30}" font-size="11" text-anchor="end" fill="#4f5d72">actualizado {dt.date.today().isoformat()}</text>
     </g>
   </g>
   <rect x="2" y="2" width="{W-4}" height="{H-4}" rx="26" fill="none" stroke="#173a55"/>

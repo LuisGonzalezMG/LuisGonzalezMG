@@ -76,7 +76,7 @@ const minato = {
 ## `$ git log --graph`
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/LuisGonzalezMG/LuisGonzalezMG/output/activity.svg" width="100%" alt="Mi actividad en GitHub: contribuciones del último año, racha actual, racha máxima y mejor día, con el gráfico de contribuciones." />
+  <img src="https://raw.githubusercontent.com/LuisGonzalezMG/LuisGonzalezMG/output/activity.svg" width="100%" alt="Mi actividad en GitHub: el último año como una constelación de contribuciones recorrida por un cometa, con días activos, rachas, mejor día y volumen semanal." />
 </p>
 
 <!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
