@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" width="1200" height="200" role="img" aria-labelledby="t">
+  <title id="t">minato@dev:~$ exit. logout · gracias por pasar. ¿HABLAMOS? minatodev.studio@gmail.com</title>
+  <!-- Generado por build_header.py (carpeta header-fuentes, fuera del repo): edita header.config.json, no este archivo -->
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#0e1828"/></pattern>
+    <clipPath id="card"><rect x="2" y="2" width="1196" height="196" rx="26"/></clipPath>
+    <clipPath id="typed"><rect x="60" y="62" height="44" width="184.8">
+      <animate attributeName="width" values="184.8;198.0;211.2;224.4;237.6" keyTimes="0.0000;0.6370;0.7556;0.8741;0.9926" calcMode="discrete" dur="1.35s" fill="freeze"/>
+    </rect></clipPath>
+    <linearGradient id="mailGrad" gradientUnits="userSpaceOnUse" x1="810" y1="0" x2="1140" y2="0">
+      <stop offset="0" stop-color="#7CF7FF"/><stop offset="0.55" stop-color="#A78BFA"/><stop offset="1" stop-color="#F472B6"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1200" height="200" fill="#070c18"/>
+    <rect width="1200" height="200" fill="url(#grid)"/>
+    <g font-family="'JetBrains Mono','Fira Code',Consolas,'DejaVu Sans Mono',monospace">
+      <text x="60" y="50" font-size="12" letter-spacing="3" fill="#6b7a90">SESIÓN</text>
+      <text x="60" y="92" font-size="22" textLength="237.6" lengthAdjust="spacingAndGlyphs" clip-path="url(#typed)"><tspan fill="#7CF7FF">minato@dev</tspan><tspan fill="#6b7a90">:~$ </tspan><tspan fill="#e6edf3" font-weight="700">exit</tspan></text>
+      <rect x="246.8" y="73" width="11" height="24" fill="#7CF7FF">
+        <animate attributeName="x" values="246.8;260.0;273.2;286.4;299.6" keyTimes="0.0000;0.6370;0.7556;0.8741;0.9926" calcMode="discrete" dur="1.35s" fill="freeze"/>
+        <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1.05s" repeatCount="indefinite"/>
+      </rect>
+      <g opacity="0">
+        <animate attributeName="opacity" from="0" to="1" begin="1.69s" dur="0.4s" fill="freeze"/>
+        <text x="60" y="130" font-size="15" fill="#8b98ab">logout · gracias por pasar</text>
+        <text x="60" y="164" font-size="12" fill="#4f5d72">código limpio · café · lo-fi</text>
+      </g>
+
+      <path d="M640 40V160" stroke="#16263b"/>
+      <text x="690" y="50" font-size="12" letter-spacing="3" fill="#6b7a90">¿HABLAMOS?</text>
+      <circle cx="1134" cy="46" r="3" fill="#7CF7FF" opacity="0.8">
+        <animate attributeName="opacity" values="0.8;0.2;0.8" dur="2.4s" repeatCount="indefinite"/>
+      </circle>
+      <g transform="translate(676 55) scale(1.05)"><rect x="13" y="16" width="28" height="20" rx="4" fill="none" stroke="#A78BFA" stroke-width="2"/><path d="M14.5 18l12.5 9.5L39.5 18" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linejoin="round"/></g>
+      <text x="740" y="92" font-size="22" font-weight="700" fill="url(#mailGrad)">minatodev.studio@gmail.com</text>
+      <text x="690" y="130" font-size="15" fill="#8b98ab">Abierto a proyectos freelance y empleo</text>
+      <text x="690" y="164" font-size="12" fill="#4f5d72">haz clic para escribirme</text>
+    </g>
+  </g>
+  <rect x="2" y="2" width="1196" height="196" rx="26" fill="none" stroke="#173a55"/>
+</svg>

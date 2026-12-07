@@ -80,6 +80,10 @@ const minato = {
 </p>
 
 <!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+<br />
+
 <p align="center">
-  <sub>código limpio · café · lo-fi &nbsp;—&nbsp; <code>minato@dev:~$ exit</code></sub>
+  <a href="mailto:minatodev.studio@gmail.com">
+    <img src="./assets/footer.svg?v=2" width="100%" alt="minato@dev:~$ exit. Gracias por pasar. ¿Hablamos? Escríbeme a minatodev.studio@gmail.com: abierto a proyectos freelance y empleo." />
+  </a>
 </p>
