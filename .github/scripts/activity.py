@@ -212,7 +212,7 @@ def render(days, user):
     best = s["best"]
     best_unit = f'el {best["date"].day} {MONTHS[best["date"].month - 1]}' if best["count"] else "aún ninguno"
     facts = [
-        ("DÍAS ACTIVOS", str(s["active"]), f"de {n}"),
+        ("DÍAS ACTIVOS", str(s["active"]), "en el último año"),
         ("RACHA ACTUAL", str(s["current"]), plural(s["current"], "día", "días")),
         ("RACHA MÁXIMA", str(s["longest"]), plural(s["longest"], "día", "días")),
         ("MEJOR DÍA", str(best["count"]), best_unit),

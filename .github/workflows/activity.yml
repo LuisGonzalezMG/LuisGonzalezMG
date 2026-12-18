@@ -3,7 +3,7 @@ name: activity
 
 on:
   schedule:
-    - cron: "0 6 * * *" # cada día a las 06:00 UTC
+    - cron: "0 */6 * * *" # cada 6 horas (00, 06, 12 y 18 UTC)
   workflow_dispatch: # botón "Run workflow" en la pestaña Actions
   push:
     branches: [main]
