@@ -292,10 +292,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--user", default="LuisGonzalezMG")
     ap.add_argument("--out", default="dist/activity.svg")
+    ap.add_argument("--allow-empty", action="store_true", help="publicar aunque el año salga sin contribuciones")
     args = ap.parse_args()
+    days = fetch(args.user)
+    if not args.allow_empty and not any(d["count"] for d in days):
+        # Un año entero en cero casi siempre significa que GitHub oculta la actividad a visitantes
+        # (perfil privado). Fallar aquí evita sobrescribir la última tarjeta buena con ceros.
+        raise SystemExit("GitHub muestra 0 contribuciones para visitantes: no publico la tarjeta. "
+                         "Revisa Settings → Public profile → Contributions & activity.")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render(fetch(args.user), args.user), encoding="utf-8")
+    out.write_text(render(days, args.user), encoding="utf-8")
     print(f"escrito {out}")
 
 
