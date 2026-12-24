@@ -169,7 +169,13 @@ def render(days, user):
                          f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{c}"/></g>')
 
     # cometa: entra desde fuera, recorre en orden tus mejores días y sale
-    stops = sorted(sorted((d for d in days if d["count"]), key=lambda d: -d["count"])[:COMET_STOPS], key=lambda d: d["i"])
+    # Paradas: tus mejores días, pero como mucho uno cada ~11 días para que la órbita no zigzaguee.
+    gap = max(1, round(n * 0.03))
+    stops = []
+    for d in sorted((d for d in days if d["count"]), key=lambda d: (-d["count"], d["i"])):
+        if len(stops) < COMET_STOPS and all(abs(d["i"] - o["i"]) >= gap for o in stops):
+            stops.append(d)
+    stops.sort(key=lambda d: d["i"])
     comet = ""
     if stops:
         # Órbita de un año completo, siempre en sentido horario: el radio se interpola (en polares)
